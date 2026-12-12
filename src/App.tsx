@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowsLeftRightIcon, ArrowUpRightIcon, CaretDownIcon, DownloadSimpleIcon, GithubLogoIcon,
   LinkSimpleIcon, SlidersHorizontalIcon, XIcon, XLogoIcon, QuestionIcon, CheckIcon, LockSimpleIcon, CalculatorIcon, SlidersIcon,
@@ -7,13 +7,14 @@ import { type Offer } from './engine/offer';
 import { matchingSalary, monthlyBudget } from './engine/month';
 import { money } from './format';
 import { shareOnXUrl } from './share-on-x';
+import { countAction } from './events';
 import { useOfferState } from './useOfferState';
 import { Expenses, GrossControls, Settings } from './components/OfferControls';
 import { MonthlyReceipt } from './components/MonthlyReceipt';
 import { VisaLedger } from './components/Receipt';
 import { PayBreakdown } from './components/PayBreakdown';
 import { LondonReality } from './components/LondonReality';
-import { OfferGuide } from './components/SalaryContext';
+const OfferGuide = lazy(() => import('./components/SalaryContext').then(m => ({ default: m.OfferGuide })));
 
 type Panel = 'How it works' | 'Pay breakdown' | 'London examples' | 'London SWE guide';
 function Methodology() {
@@ -29,7 +30,7 @@ function Methodology() {
     </section>
     <section><h3><LockSimpleIcon/>Before you share</h3>
       <p>Calculations run in your browser. The URL contains all your inputs, including visa and loan settings. Use example figures if you want to keep these private.</p>
-      <p>Cloudflare Web Analytics measures visits and page speed. It excludes the calculator values in the URL query string.</p>
+      <p>Cloudflare measures visits and page speed. We count uses of comparison, guides and sharing tools without sending offer values in those events.</p>
     </section>
   </div>;
 }
@@ -40,6 +41,9 @@ export default function App() {
   const modal = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   function open(next: Panel) {
+    if (next === 'Pay breakdown') countAction('breakdown');
+    if (next === 'London examples') countAction('examples');
+    if (next === 'London SWE guide') countAction('guide');
     setPanel(next);
   }
   useEffect(() => {
@@ -60,6 +64,7 @@ export default function App() {
     updateOffers({ ...offers, [editingB ? 'b' : 'a']: next }, continuous);
   }
   function toggleComparison() {
+    if (!offers.b) countAction('compare');
     setEditor(offers.b ? 'a' : 'b');
     updateOffers({ a: offers.a, b: offers.b ? null : { ...offers.a } });
   }
@@ -69,6 +74,7 @@ export default function App() {
     try {
       const { downloadReceipt } = await import('./export-receipt');
       await downloadReceipt(offers);
+      countAction('download');
     } catch {
       setDownloadError(true);
     } finally {
@@ -80,6 +86,7 @@ export default function App() {
     setManualLink('');
     try {
       await navigator.clipboard.writeText(link);
+      countAction('copy');
       clearTimeout(copyTimer.current);
       setCopied(true);
       copyTimer.current = setTimeout(() => setCopied(false), 2000);
@@ -98,6 +105,7 @@ export default function App() {
     : null;
   const options = [offer.sacrifice && 'Pension', (offer.loan || offer.postgraduate) && 'Loan', offer.visa !== 'none' && 'Visa'].filter(Boolean);
   return <div className="sheet">
+    <a className="skip" href="#result">Skip to monthly receipt</a>
     <header className="topbar">
       <a className="brand" href="/" aria-label="London Receipt home"><img src="/receipt.svg" alt="" width="29" height="33"/>London Receipt</a>
       <nav>
@@ -139,10 +147,10 @@ export default function App() {
         </div>}
         <a className="jump" href="#result">{offers.b ? 'B − A' : 'View receipt'} <strong>{money(offers.b ? delta : budget.left)} / mo</strong><CaretDownIcon/></a>
       </section>
-      <div id="result">
+      <div id="result" tabIndex={-1}>
         <MonthlyReceipt {...offers}/>
         <div className="actions">
-          <a className="pill primary" href={shareOnXUrl(offers, window.location.href)} target="_blank" rel="noopener noreferrer"><XLogoIcon size={18}/>Share on X</a>
+          <a className="pill primary" href={shareOnXUrl(offers, window.location.href)} onClick={() => countAction('share-x')} target="_blank" rel="noopener noreferrer"><XLogoIcon size={18}/>Share on X</a>
           <button className="pill copy" onClick={copyLink}>{copied ? <CheckIcon/> : <LinkSimpleIcon/>}<span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span></button>
           <button className="pill save" onClick={saveReceipt} aria-label="Download receipt as PNG" title="Download receipt as PNG" disabled={downloading}>{downloading ? '…' : <DownloadSimpleIcon size={19}/>}</button>
         </div>
@@ -170,8 +178,9 @@ export default function App() {
         update={(side, next) => {
           setEditor(side);
           updateOffers({...offers, [side]:next});
-        }} /> : panel === 'London SWE guide' ? <OfferGuide offer={offer} side={offers.b ? (editingB ? 'B' : 'A') : null}
-          close={() => modal.current?.close()}/> : <div className="dialog-content">
+        }} /> : panel === 'London SWE guide' ? <Suspense fallback={<p id="dialog-title" role="status">Loading London SWE guide…</p>}>
+          <OfferGuide offer={offer} side={offers.b ? (editingB ? 'B' : 'A') : null} close={() => modal.current?.close()}/>
+        </Suspense> : <div className="dialog-content">
         <header className="pay-bar"><div className="pay-heading">
           <img src="/receipt.svg" width="24" height="27" alt=""/>
           <h2 id="dialog-title">{panel}</h2><button className="pay-close" aria-label="Close" onClick={() => modal.current?.close()}><XIcon size={20}/></button>

@@ -18,6 +18,21 @@ const env = {
 };
 const ctx = { waitUntil() {} } as ExecutionContext;
 
+test('action counts accept only empty same-origin posts to known paths', async () => {
+  const send = (path: string, from = origin, body?: string) => worker.fetch(
+    new Request(origin + '/events/' + path, { method: 'POST', headers: { Origin: from }, body }), env, ctx,
+  );
+  expect((await send('breakdown')).status).toBe(204);
+  const empty = new Request(origin + '/events/compare', {
+    method: 'POST', headers: { Origin: origin, 'Content-Length': '0' }, body: new Uint8Array(0),
+  });
+  expect((await worker.fetch(empty, env, ctx)).status).toBe(204);
+  expect((await send('unknown')).status).toBe(404);
+  expect((await send('compare?rent=5')).status).toBe(400);
+  expect((await send('copy', 'https://other.example')).status).toBe(400);
+  expect((await send('guide', origin, 'salary')).status).toBe(400);
+});
+
 test('analytics only measures production page loads and excludes offer fields from the script', async () => {
   const token = 'a'.repeat(32);
   const live = 'https://london.carlosmezquita.dev';

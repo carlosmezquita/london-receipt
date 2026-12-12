@@ -1,6 +1,7 @@
 import { parseState } from '../src/share-state';
 import { cardPath, cardURL, receiptMetadata } from './metadata';
 import { renderCard } from './render-card';
+import { events } from '../src/event-names';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -94,6 +95,14 @@ async function servePage(request: Request, url: URL, env: Env) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/events/')) {
+      if (!events.some(name => url.pathname === '/events/' + name)) return new Response(null, { status: 404 });
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+      if (request.headers.get('Origin') !== url.origin || url.search) return new Response(null, { status: 400 });
+      // Workers can expose an empty POST as a stream even with Content-Length: 0.
+      if (request.body && request.headers.get('Content-Length') !== '0') return new Response(null, { status: 400 });
+      return new Response(null, { status: 204 });
+    }
     if (!['/', '/index.html', '/compare', cardPath, '/og/london-v4.png', '/og/london-v3.png', '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });

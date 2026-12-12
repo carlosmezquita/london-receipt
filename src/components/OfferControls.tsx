@@ -32,7 +32,7 @@ export function MoneyField({ id, value, maximum = MAX_MONEY, onValue, onCommit, 
     <span className={`money-input ${kind ?? ''} ${text.length > 10 ? 'long' : ''}`}>
       <span aria-hidden="true">£</span>
       <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false}
-        value={text} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
+        value={text} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : `${id}-unit`}
         onFocus={event => {
           const editable = text.replaceAll(',', '');
           if (text === editable) return;
@@ -54,6 +54,7 @@ export function MoneyField({ id, value, maximum = MAX_MONEY, onValue, onCommit, 
           }
         }}
       />
+      <span hidden id={`${id}-unit`}>{kind === 'monthly' ? 'Pounds per month' : 'Pounds per year'}</span>
       {kind === 'monthly' && <small>/mo</small>}
       {kind === 'salary' && <PencilSimpleIcon size={20} aria-hidden="true" />}
       {invalid && <small id={`${id}-error`} className="field-error" role="status">

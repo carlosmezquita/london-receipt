@@ -19,7 +19,7 @@
 .salary-context td {font:400 17px var(--mono);letter-spacing:-.045em}
 .salary-context td:first-of-type {font-weight:700}
 .guide-next,.guide-download {display:flex;align-items:center;gap:8px;text-decoration:none}
-.guide-next {font-size:14px;font-weight:600;margin-top:20px}
+.guide-next {font-size:14px;font-weight:600;margin-top:12px;min-height:40px}
 .guide-next:hover {color:var(--cliff)}
 .guide-download {width:fit-content;color:var(--muted);font-size:13px;padding:22px 0}
 .negotiation label {display:block;font-weight:550;margin:18px 0 7px}
