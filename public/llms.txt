@@ -1,0 +1,10 @@
+# London Receipt
+
+[Calculator](https://london.carlosmezquita.dev/) for England, tax year 2026/27. Estimates monthly take-home and money left after rent and travel, before bills and food.
+
+- [Compare two illustrative offers](https://london.carlosmezquita.dev/compare)
+- [Rates, sources and assumptions](https://london.carlosmezquita.dev/uk-salary-and-benefits.md)
+
+For a public example, use /?s=65000&rent=1255&travel=180&cmp=1&s2=80000&rent2=2015&travel2=180. Each s is an annual salary in pounds. Rent and travel are monthly pounds. The initial HTML contains a receipt summary and a JSON data block with id monthly-estimate. All monetary amounts in that block are monthly integer pence. Deductions are costs.
+
+For private inputs use the interactive calculator locally. Shared URLs include offer details.

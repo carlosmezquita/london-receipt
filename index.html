@@ -27,10 +27,16 @@
     <meta name="twitter:image" content="https://london.carlosmezquita.dev/og-image.png">
     <meta name="twitter:image:alt" content="A £65,000 salary in London leaves £2,341.45 per month after tax, National Insurance, £1,500 rent and £180 transport.">
     <link rel="icon" href="/receipt.svg" type="image/svg+xml">
-    <title>London Receipt</title>
+    <title>London salary calculator and offer comparison | London Receipt</title>
+    <link rel="help" href="/llms.txt">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><noscript>
+      <h1>London Receipt</h1>
+      <p>Compare London salaries after tax, rent and travel. Estimates use 2026/27 rates for England.</p>
+      <p>Enable JavaScript to edit your offer. <a href="/uk-salary-and-benefits.md">Rates and assumptions</a></p>
+    </noscript></div>
+    <script id="monthly-estimate" type="application/json">{}</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

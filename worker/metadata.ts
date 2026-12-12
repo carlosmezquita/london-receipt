@@ -25,5 +25,7 @@ export function receiptMetadata(state: OfferState, origin: string) {
   const description = second
     ? `Monthly balances in London after deductions, rent and travel are ${money(first.left)} for A and ${money(second.left)} for B. Which would you take?`
     : `Monthly take-home of ${money(first.net)}, minus ${money(first.rent)} rent and ${money(first.travel)} transport. What’s left of your London salary?`;
-  return {url:url.href, image, title, description, alt: title + '. ' + description};
+  const monthlyPence = ({ rentShare, ...amounts }: typeof first) => amounts;
+  const estimate = { unit: 'GBP pence per month', a: monthlyPence(first), b: second && monthlyPence(second) };
+  return {url:url.href, image, title, description, estimate, alt: title + '. ' + description};
 }

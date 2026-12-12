@@ -38,6 +38,7 @@ async function servePage(request: Request, url: URL, env: Env) {
     headers.delete(header);
   }
   headers.set('Cache-Control', 'private, no-store');
+  if (url.search) headers.set('X-Robots-Tag', 'noindex');
   const token = env.WEB_ANALYTICS_TOKEN;
   const analytics = url.origin === 'https://london.carlosmezquita.dev'
     && token && /^[a-f0-9]{32}$/.test(token);
@@ -86,8 +87,11 @@ async function servePage(request: Request, url: URL, env: Env) {
         if (key && Object.hasOwn(values, key)) element.setAttribute('content', values[key]);
       },
     })
-    .on('head link[rel="canonical"]', {
-      element(element) { element.setAttribute('href', meta.url); },
+    .on('noscript', {
+      element(element) { element.append(meta.alt); },
+    })
+    .on('#monthly-estimate', {
+      element(element) { element.setInnerContent(JSON.stringify(meta.estimate)); },
     })
     .transform(response);
 }

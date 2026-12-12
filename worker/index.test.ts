@@ -79,9 +79,20 @@ async function readShare(path: string) {
     expect(tags['twitter:' + key]).toBe(tags['og:' + key]);
   }
   expect(tags.description).toBe(tags['og:description']);
-  expect(tags.canonical).toBe(tags['og:url']);
+  expect(tags.canonical).toBe('https://london.carlosmezquita.dev/');
   return tags;
 }
+
+test('only the clean homepage is indexable and agents can read both estimates without JS', async () => {
+  const home = await worker.fetch(new Request(origin), env, ctx);
+  expect(home.headers.has('X-Robots-Tag')).toBe(false);
+  const res = await worker.fetch(new Request(origin + '/?s=65000&rent=1255&cmp=1&s2=80000&rent2=2015'), env, ctx);
+  expect(res.headers.get('X-Robots-Tag')).toBe('noindex');
+  const html = await res.text();
+  const json = html.match(/id="monthly-estimate" type="application\/json">([^<]+)/)![1];
+  expect(JSON.parse(json)).toMatchObject({ a: {left: 258645}, b: {left: 255145} });
+  expect(html.match(/<noscript>([\s\S]*?)<\/noscript>/)![1]).toContain('£35 more a month with A');
+});
 
 test('the short comparison link opens the two offers from the launch video', async () => {
   const response = await worker.fetch(new Request(origin + '/compare'), env, ctx);
