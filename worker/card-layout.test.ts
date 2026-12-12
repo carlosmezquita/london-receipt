@@ -17,6 +17,11 @@ test('a share card shows negative monthly balances and the exact annual salary',
   expect(text).not.toContain('Offer B');
 });
 
+test('the monthly summary starts at net pay and lists only housing and travel costs', () => {
+  const labels = textRuns('').map(([label]) => label);
+  expect(labels.slice(-8)).toEqual(['Take-home', '£4,021.45', 'Rent', '-£1,500', 'Travel', '-£180', 'Left', '£2,341.45']);
+});
+
 test('comparison card uses each offer’s own costs and shows the difference', () => {
   const runs = textRuns('s=65000&travel=0&cmp=1&s2=75000&rent2=1850&travel2=180');
   function column(heading: string) {

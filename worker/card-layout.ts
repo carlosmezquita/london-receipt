@@ -20,29 +20,30 @@ export function drawOfferCard({ a, b }: OfferState, draw: CardPainter): void {
     60, 455, 39, 'sans', 'ink', 'left', 520);
   draw.text('LONDON RECEIPT', 60, 574, 29, 'mono');
   draw.text('by @jcarlosmez', 560, 574, 24, 'mono', 'muted', 'right');
-  const right = 1140, left = 636;
-  function line(label: string, x: string, y?: string) {
-    draw.text(label, left, row, 28, 'sans', 'ink', 'left', second ? 156 : 288);
-    if (y) draw.text(y, right, row, 29, 'mono', 'ink', 'right', 164);
-    draw.text(x, y ? 966 : right, row, 29, 'mono', 'ink', 'right', y ? 164 : 210);
-    row += 46;
+  const left = 632, right = 1150;
+  const firstColumn = second ? 946 : right;
+  const width = second ? 178 : 258;
+  const labelWidth = second ? 116 : 238;
+
+  draw.text('Monthly budget', left, 104, 48, 'sans');
+  if (!second) {
+    draw.text(a.regime === '2029' ? '2029 scenario' : '2026/27', right, 104, 31, 'mono', 'muted', 'right', 166);
+  } else {
+    draw.text('Offer A', firstColumn, 174, 36, 'sans', 'muted', 'right');
+    draw.text('Offer B', right, 174, 36, 'sans', 'muted', 'right');
   }
-  let row = 88;
-  line('MONTHLY', second ? 'Offer A' : a.regime === '2029' ? '2029 scenario' : '2026/27', second ? 'Offer B' : undefined);
-  draw.rule(114, left, right);
-  row = 166;
-  function amounts(label: string, key: Exclude<keyof typeof first, 'rentShare'>, sign = -1) {
-    line(label, money(sign * first[key]), second ? money(sign * second[key]) : undefined);
+  draw.rule(second ? 199 : 152, left, right);
+
+  function line(label: string, key: 'net' | 'rent' | 'travel' | 'left', row: number) {
+    const sign = key === 'rent' || key === 'travel' ? -1 : 1;
+    const size = second ? 36 : key === 'left' ? 48 : 42;
+    draw.text(label, left, row, size, 'sans', 'ink', 'left', labelWidth);
+    draw.text(money(sign * first[key]), firstColumn, row, size, 'mono', 'ink', 'right', width);
+    if (second) draw.text(money(sign * second[key]), right, row, size, 'mono', 'ink', 'right', width);
   }
-  amounts('Gross pay', 'gross', 1);
-  amounts('Income tax', 'tax');
-  amounts(second ? 'NI' : 'National Insurance', 'ni');
-  amounts('Pension', 'pension');
-  amounts('Loans', 'loan');
-  amounts('Net pay', 'net', 1);
-  amounts('Rent', 'rent');
-  amounts('Transport', 'travel');
-  draw.rule(520, left, right);
-  row = 574;
-  amounts('Left', 'left', 1);
+  line(second ? 'Net pay' : 'Take-home', 'net', second ? 265 : 236);
+  line('Rent', 'rent', second ? 347 : 330);
+  line('Travel', 'travel', 427);
+  draw.rule(478, left, right);
+  line('Left', 'left', 561);
 }

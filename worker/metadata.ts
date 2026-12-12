@@ -2,7 +2,7 @@ import { monthlyBudget } from '../src/engine/month';
 import { money } from '../src/format';
 import { serializeState, type OfferState } from '../src/share-state';
 
-export const cardPath = '/og/london-v4.png';
+export const cardPath = '/og/london-v5.png';
 
 export function cardURL(state: OfferState, origin: string): string {
   const url = new URL(cardPath, origin);
