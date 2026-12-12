@@ -3,6 +3,18 @@ import { parseState, serializeState } from '../share-state';
 import { DEFAULT_OFFER } from './offer';
 import { matchingSalary, monthlyBudget } from './month';
 
+test('the Hackney comparison keeps travel fixed and accounts for the rent increase', () => {
+  const { a, b } = parseState('?s=65000&rent=1255&travel=180&cmp=1&s2=80000&rent2=2015&travel2=180');
+  if (!b) throw new Error('Expected two offers');
+  const shared = monthlyBudget(a);
+  const solo = monthlyBudget(b);
+  expect(solo.travel).toBe(shared.travel);
+  expect(solo.net - shared.net).toBe(72_500);
+  expect(solo.rent - shared.rent).toBe(76_000);
+  expect(solo.left - shared.left).toBe(-3_500);
+  expect(matchingSalary(b, shared.left)).toBe(8_080_000);
+});
+
 test('the salary match rounds up to the first £100 that covers the gap', () => {
   expect(matchingSalary({...DEFAULT_OFFER,rent:185000},252145)).toBe(7600000);
   const offer = {...DEFAULT_OFFER, loan:'2' as const, postgraduate:true, sacrifice:500000};

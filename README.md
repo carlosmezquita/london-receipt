@@ -1,6 +1,8 @@
 # London Receipt
 
-[Compare London offers](https://london.carlosmezquita.dev/compare) after tax, pension, student loans, rent and commuting.
+[London Receipt](https://london.carlosmezquita.dev/) compares job offers after tax, pension, student loans, rent and commuting.
+
+Try [£65k in a Hackney flatshare vs £80k living alone](https://london.carlosmezquita.dev/?s=65000&rent=1255&travel=180&cmp=1&s2=80000&rent2=2015&travel2=180).
 
 ## Run locally
 
