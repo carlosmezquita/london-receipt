@@ -14,8 +14,9 @@ export function drawOfferCard({ a, b }: OfferState, draw: CardPainter): void {
   const result = second ? second.left - first.left : first.left;
   const gross = b ? money(a.gross) + ' vs ' + money(b.gross) : money(a.gross) + ' in London';
   draw.text(gross, 60, 280, 44, 'mono', 'ink', 'left', 515);
-  draw.text((second && result > 0 ? '+' : '') + money(result), 60, 390, 88, 'mono', 'cliff', 'left', 510);
-  draw.text(second ? 'monthly difference (B - A)' : result < 0 ? 'short each month' : 'left each month',
+  draw.text(money(Math.abs(result)), 60, 390, 88, 'mono', 'cliff', 'left', 510);
+  const caption = result === 0 ? 'Same monthly balance' : `more a month with ${result > 0 ? 'B' : 'A'}`;
+  draw.text(second ? caption : result < 0 ? 'short each month' : 'left each month',
     60, 455, 39, 'sans', 'ink', 'left', 520);
   draw.text('LONDON RECEIPT', 60, 574, 29, 'mono');
   draw.text('by @jcarlosmez', 560, 574, 24, 'mono', 'muted', 'right');
@@ -27,7 +28,7 @@ export function drawOfferCard({ a, b }: OfferState, draw: CardPainter): void {
     row += 46;
   }
   let row = 88;
-  line('MONTHLY', second ? 'Offer A' : '2026/27', second ? 'Offer B' : undefined);
+  line('MONTHLY', second ? 'Offer A' : a.regime === '2029' ? '2029 scenario' : '2026/27', second ? 'Offer B' : undefined);
   draw.rule(114, left, right);
   row = 166;
   function amounts(label: string, key: Exclude<keyof typeof first, 'rentShare'>, sign = -1) {

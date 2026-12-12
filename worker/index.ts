@@ -76,7 +76,7 @@ async function servePage(request: Request, url: URL, env: Env) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (!['/', '/index.html', cardPath, '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (!['/', '/index.html', cardPath, '/og/london-v3.png', '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }

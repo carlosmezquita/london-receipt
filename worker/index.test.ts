@@ -66,7 +66,7 @@ test('both independent offers appear in a comparison preview with a canonical im
   const normalized = '?' + serializeState(parseState(query));
   expect(tags['og:url']).toBe(origin + '/' + normalized);
   expect(tags['og:image']).toBe(origin + cardPath + normalized);
-  expect(tags['og:title']).toContain('Offer A £85,000.55 vs Offer B £150,000');
+  expect(tags['og:title']).toBe('£85,000.55 vs £150,000 · £2,715.77 more a month with B');
   for (const total of ['£3,211.43', '£5,927.20']) {
     expect(tags['og:description']).toContain(total);
     expect(tags['og:image:alt']).toContain(total);
@@ -77,7 +77,10 @@ test('both independent offers appear in a comparison preview with a canonical im
 
 test('zero and malformed legacy inputs follow the same fallbacks as the calculator', async () => {
   const tags = await readShare('/?s=0&p=999&v=bad&r=bad&cmp=1&s2=0.01&extra=example');
-  expect(tags['og:title']).toContain('Offer A £0 vs Offer B £0.01');
+  expect(tags['og:title']).toContain('£0 vs £0.01 · Same monthly balance');
+  expect(tags['twitter:creator']).toBe('@jcarlosmez');
+  expect(tags['twitter:card']).toBe('summary_large_image');
+  expect((await readShare('/?s=0'))['og:title']).toContain('£1,680 short a month');
   expect(tags['og:image']).toBe(origin + cardPath + '?s=0&v=none&p=0&r=2026&cmp=1&s2=0.01&v2=none&p2=0&r2=2026');
   const single = await readShare('/?s=150000&s2=0.01&cmp=false');
   expect(single['og:image']).not.toContain('s2=');

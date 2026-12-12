@@ -2,7 +2,7 @@ import { monthlyBudget } from '../src/engine/month';
 import { money } from '../src/format';
 import { serializeState, type OfferState } from '../src/share-state';
 
-export const cardPath = '/og/london-v3.png';
+export const cardPath = '/og/london-v4.png';
 
 export function cardURL(state: OfferState, origin: string): string {
   const url = new URL(cardPath, origin);
@@ -17,10 +17,13 @@ export function receiptMetadata(state: OfferState, origin: string) {
   const {a,b} = state;
   const first = monthlyBudget(a);
   const second = b && monthlyBudget(b);
-  const title = b ? `Offer A ${money(a.gross)} vs Offer B ${money(b.gross)} | London Receipt`
-    : `${money(a.gross)} in London · ${money(first.left)} left a month`;
+  const delta = second ? second.left - first.left : 0;
+  const difference = delta === 0 ? 'Same monthly balance'
+    : `${money(Math.abs(delta))} more a month with ${delta > 0 ? 'B' : 'A'}`;
+  const title = b ? `${money(a.gross)} vs ${money(b.gross)} · ${difference}`
+    : `${money(a.gross)} in London · ${money(Math.abs(first.left))} ${first.left < 0 ? 'short' : 'left'} a month`;
   const description = second
-    ? `After rent and transport, A leaves ${money(first.left)} and B leaves ${money(second.left)} per month. Compare your offers.`
+    ? `Monthly balances in London after deductions, rent and travel are ${money(first.left)} for A and ${money(second.left)} for B. Which would you take?`
     : `Monthly take-home of ${money(first.net)}, minus ${money(first.rent)} rent and ${money(first.travel)} transport. What’s left of your London salary?`;
   return {url:url.href, image, title, description, alt: title + '. ' + description};
 }

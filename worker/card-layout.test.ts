@@ -25,5 +25,5 @@ test('comparison card uses each offer’s own costs and shows the difference', (
   }
   expect(column('Offer A')).toEqual(expect.arrayContaining(['£4,021.45','-£1,500','£2,521.45']));
   expect(column('Offer B')).toEqual(expect.arrayContaining(['£4,504.78','-£1,850','-£180','£2,474.78']));
-  expect(runs.some(([label])=>label==='-£46.67')).toBe(true);
+  expect(runs.map(([label]) => label)).toEqual(expect.arrayContaining(['£46.67', 'more a month with A']));
 });

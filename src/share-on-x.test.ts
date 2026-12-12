@@ -18,7 +18,16 @@ function draft(query: string) {
 test('X draft carries the live link with monthly costs even during a drag', () => {
   expect(draft('')).toContain('£2,341.45 left');
   expect(draft('?s=65000&travel=0&rent=1800')).toContain('£2,221.45 left');
-  expect(draft('?s=0')).toContain('-£1,680');
+  expect(draft('?s=0')).toContain('£1,680 short');
+  expect(draft('')).toStartWith('Is £65,000 enough to live in London?');
+});
+
+test('the headline follows the higher salary in either offer order', () => {
+  const hook = '£10,000 more a year, £46.67 less a month in London.';
+  expect(draft('?s=65000&travel=0&cmp=1&s2=75000&rent2=1850&travel2=180')).toStartWith(hook);
+  expect(draft('?s=75000&rent=1850&cmp=1&s2=65000&rent2=1500&travel2=0')).toStartWith(hook);
+  expect(draft('?cmp=1')).toContain('Same monthly balance');
+  expect(draft('?cmp=1&s2=75000&rent2=1983.33')).toContain('the same each month');
 });
 
 test('X comparison identifies both offers even when salaries match', () => {
