@@ -1,0 +1,86 @@
+import { parseState } from '../src/share-state';
+import { cardPath, cardURL, receiptMetadata } from './metadata';
+import { renderCard } from './render-card';
+
+interface Env {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+}
+
+async function serveCard(request: Request, url: URL, env: Env, ctx: ExecutionContext) {
+  const headers = {
+    'Content-Type': 'image/png',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff',
+  };
+  if (request.method === 'HEAD') return new Response(null, { headers });
+
+  const state = parseState(url.search);
+  const cacheKey = new Request(cardURL(state, url.origin));
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return hit;
+
+  const bytes = await renderCard(state, env.ASSETS, url.origin);
+  const response = new Response(bytes, { headers });
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return response;
+}
+
+async function servePage(request: Request, url: URL, env: Env) {
+  // A validator for the unmodified shell must never produce a 304 for a share.
+  const shell = await env.ASSETS.fetch(new Request(new URL('/', url), { method: request.method }));
+  if (shell.status !== 200 || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
+
+  const headers = new Headers(shell.headers);
+  for (const header of ['ETag', 'Last-Modified', 'Content-Length', 'Content-Encoding', 'Content-Range', 'Accept-Ranges']) {
+    headers.delete(header);
+  }
+  headers.set('Cache-Control', 'private, no-store');
+  headers.set('Content-Security-Policy', [
+    "default-src 'self'", "base-uri 'none'", "object-src 'none'",
+    "frame-ancestors 'none'", "form-action 'none'", "img-src 'self' data:",
+  ].join('; '));
+  headers.set('Referrer-Policy', 'no-referrer');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  const response = new Response(shell.body, { headers });
+  if (request.method === 'HEAD') return response;
+
+  const meta = receiptMetadata(parseState(url.search), url.origin);
+  const values: Record<string, string> = {
+    'description': meta.description,
+    'og:title': meta.title,
+    'og:description': meta.description,
+    'og:url': meta.url,
+    'og:image': meta.image,
+    'og:image:alt': meta.alt,
+    'twitter:title': meta.title,
+    'twitter:description': meta.description,
+    'twitter:image': meta.image,
+    'twitter:image:alt': meta.alt,
+  };
+  return new HTMLRewriter()
+    .on('head meta', {
+      element(element) {
+        const key = element.getAttribute('property') ?? element.getAttribute('name');
+        if (key && Object.hasOwn(values, key)) element.setAttribute('content', values[key]);
+      },
+    })
+    .on('head link[rel="canonical"]', {
+      element(element) { element.setAttribute('href', meta.url); },
+    })
+    .transform(response);
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (!['/', '/index.html', cardPath, '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    if (url.pathname.endsWith('.png')) return serveCard(request, url, env, ctx);
+    return servePage(request, url, env);
+  },
+};

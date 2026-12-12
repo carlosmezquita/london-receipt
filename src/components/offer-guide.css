@@ -1,0 +1,51 @@
+.guide {line-height:1.5}
+.guide .pay-heading h2 {line-height:1.2}
+.guide .pay-views button {line-height:1.25}
+.guide section {padding:22px 0 0}
+.guide section h3 {font-size:21px;line-height:1.25}
+.guide section h4 {font-size:17px;margin:20px 0 6px}
+.guide section p {margin:10px 0;color:#54544e;line-height:1.55;font-size:14px}
+.guide strong {font-weight:610;color:var(--ink)}
+.guide .source-line {font-size:13px;color:var(--muted)}
+.salary-context table {
+  width:100%;border-collapse:collapse;
+  margin:17px 0 18px;text-align:right;
+}
+.salary-context th,.salary-context td {padding:11px 0 11px 10px;border-bottom:1px solid var(--line)}
+.salary-context th:first-child {text-align:left;padding-left:0}
+.salary-context thead th {padding-block:4px 8px;color:var(--muted);font-size:13px;font-weight:500}
+.salary-context tbody th {font-weight:550;font-size:15px}
+.salary-context small {display:block;font-size:13px;color:var(--muted);font-weight:400}
+.salary-context td {font:400 17px var(--mono);letter-spacing:-.045em}
+.salary-context td:first-of-type {font-weight:700}
+.guide-next,.guide-download {display:flex;align-items:center;gap:8px;text-decoration:none}
+.guide-next {font-size:14px;font-weight:600;margin-top:20px}
+.guide-next:hover {color:var(--cliff)}
+.guide-download {width:fit-content;color:var(--muted);font-size:13px;padding:22px 0}
+.negotiation label {display:block;font-weight:550;margin:18px 0 7px}
+.target-control {display:grid;grid-template-columns:minmax(120px,1fr) repeat(3,minmax(0,76px));gap:8px}
+.target-control .preset:disabled {opacity:.45;cursor:default}
+.target-control .money-input {min-height:44px}
+.negotiation dl {margin:20px 0;border-block:1px solid var(--line);padding:10px 0}
+.negotiation dl div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0}
+.negotiation dd {font:400 15px var(--mono);letter-spacing:-.04em;text-align:right}
+.negotiation dl div:last-child {border-top:1px dashed var(--line);margin-top:8px;padding-top:14px;font-weight:600}
+.negotiation mark {font-size:18px;font-weight:bold;background:#ffe875;padding:0 4px}
+.negotiation blockquote {margin:14px 0;padding:0 0 0 16px;border-left:3px solid var(--red);line-height:1.55}
+.negotiation textarea {font:inherit;width:100%;min-height:144px}
+.negotiation .pill {min-height:38px;padding:0 16px}
+@media(max-width:660px) {
+  .guide .pay-views {gap:10px}
+  .guide .pay-views button {font-size:13px}
+  .guide section h3 {font-size:19px}
+  .salary-context td {font-size:clamp(12px,3.6vw,16px)}
+  .salary-context tbody th {font-size:13px}
+  .salary-context small {font-size:11px}
+  .salary-context th,.salary-context td {padding-left:6px}
+  .target-control {grid-template-columns:repeat(3,1fr)}
+  .target-control .money-input {grid-column:1/-1}
+  .negotiation dd {font-size:14px;overflow-wrap:anywhere}
+}
+@media(max-width:380px) {
+  .guide .pay-heading h2 {font-size:18px}
+}

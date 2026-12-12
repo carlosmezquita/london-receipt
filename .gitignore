@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+*.pem
+*.key
+*.p12
+*.tsbuildinfo
+.local/
+verification/
+coverage/
+.DS_Store
+.idea/
+.vscode/
+__pycache__/

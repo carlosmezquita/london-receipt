@@ -1,0 +1,13 @@
+.guide details {border-bottom:1px solid var(--line)}
+.guide details:first-of-type {border-top:1px solid var(--line);margin-top:18px}
+.guide summary {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;list-style:none;padding:14px 0;
+  letter-spacing:-.015em;font-weight:550;
+}
+.guide summary:hover {color:var(--cliff)}
+.guide summary::-webkit-details-marker {display:none}
+.guide summary::after {content:'+';font-size:19px;line-height:1}
+.guide details[open] summary::after {content:'−';color:var(--red)}
+.guide details p:first-of-type {margin-top:0}
+.guide details p:last-child {margin-bottom:18px}

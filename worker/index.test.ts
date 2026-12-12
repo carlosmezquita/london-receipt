@@ -1,0 +1,98 @@
+import { expect, test } from 'bun:test';
+import { parseState, serializeState } from '../src/share-state';
+import worker from './index';
+import { cardPath } from './metadata';
+
+const origin = 'https://receipt.example';
+const template = Bun.file(new URL('../index.html', import.meta.url));
+const env = {
+  ASSETS: {
+    async fetch(request: Request) {
+      if (new URL(request.url).pathname !== '/') return new Response('No asset', { status: 404 });
+      if (request.headers.get('If-None-Match') === '"shell"') return new Response(null, { status: 304 });
+      return new Response(request.method === 'HEAD' ? null : await template.text(), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'ETag': '"shell"', 'Content-Length': String(template.size) },
+      });
+    },
+  },
+};
+const ctx = { waitUntil() {} } as ExecutionContext;
+
+async function readShare(path: string) {
+  const request = new Request(origin + path, {
+    headers: { 'User-Agent': 'Twitterbot/1.0', 'If-None-Match': '"shell"' },
+  });
+  const page = await worker.fetch(request, env, ctx);
+  expect(page.status).toBe(200);
+  expect(page.headers.has('ETag')).toBe(false);
+  expect(page.headers.has('Content-Length')).toBe(false);
+  expect(page.headers.get('Cache-Control')).toContain('no-store');
+  expect(page.headers.get('Referrer-Policy')).toBe('no-referrer');
+  expect(page.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+  expect(page.headers.get('Content-Security-Policy')).toContain("default-src 'self'");
+  expect(page.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  const tags: Record<string, string | null> = {};
+  await new HTMLRewriter()
+    .on('head meta', {
+      element(element) {
+        const key = element.getAttribute('property') ?? element.getAttribute('name');
+        if (key) tags[key] = element.getAttribute('content');
+      },
+    })
+    .on('head link[rel="canonical"]', { element(element) { tags.canonical = element.getAttribute('href'); } })
+    .transform(page).text();
+  for (const key of ['title', 'description', 'image', 'image:alt']) {
+    expect(tags['twitter:' + key]).toBe(tags['og:' + key]);
+  }
+  expect(tags.description).toBe(tags['og:description']);
+  expect(tags.canonical).toBe(tags['og:url']);
+  return tags;
+}
+
+test('a crawler sees the shared salary, monthly net pay and balance in the initial document', async () => {
+  const tags = await readShare('/?s=150000');
+  expect(tags['og:title']).toContain('£150,000');
+  expect(tags['og:title']).toContain('£5,927.20');
+  expect(tags['og:description']).toContain('£7,607.20');
+  expect(tags['og:image:alt']).toContain('£1,500 rent');
+  const expected = '?s=150000&v=none&p=0&r=2026&cmp=0';
+  expect(tags['og:url']).toBe(origin + '/' + expected);
+  expect(tags['og:image']).toBe(origin + cardPath + expected);
+});
+
+test('both independent offers appear in a comparison preview with a canonical image address', async () => {
+  const query = '?s=85000.55&p=2000.99&v=small-3yr&r=2029&cmp=1&s2=150000&v2=student-3yr&p2=0&r2=2026';
+  const tags = await readShare('/index.html' + query + '&utm_source=unrelated');
+  const normalized = '?' + serializeState(parseState(query));
+  expect(tags['og:url']).toBe(origin + '/' + normalized);
+  expect(tags['og:image']).toBe(origin + cardPath + normalized);
+  expect(tags['og:title']).toContain('Offer A £85,000.55 vs Offer B £150,000');
+  for (const total of ['£3,211.43', '£5,927.20']) {
+    expect(tags['og:description']).toContain(total);
+    expect(tags['og:image:alt']).toContain(total);
+  }
+  const changed = await readShare('/' + query.replace('v2=student-3yr', 'v2=none'));
+  expect(changed['og:image']).not.toBe(tags['og:image']);
+});
+
+test('zero and malformed legacy inputs follow the same fallbacks as the calculator', async () => {
+  const tags = await readShare('/?s=0&p=999&v=bad&r=bad&cmp=1&s2=0.01&extra=example');
+  expect(tags['og:title']).toContain('Offer A £0 vs Offer B £0.01');
+  expect(tags['og:image']).toBe(origin + cardPath + '?s=0&v=none&p=0&r=2026&cmp=1&s2=0.01&v2=none&p2=0&r2=2026');
+  const single = await readShare('/?s=150000&s2=0.01&cmp=false');
+  expect(single['og:image']).not.toContain('s2=');
+});
+
+test('HEAD avoids rendering, unsupported methods get 405, and unknown assets pass through', async () => {
+  for (const path of ['/?s=99000', cardPath + '?s=99000']) {
+    const res = await worker.fetch(new Request(origin + path, { method: 'HEAD' }), env, ctx);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('');
+  }
+  const post = await worker.fetch(new Request(origin + cardPath, { method: 'POST' }), env, ctx);
+  expect(post.status).toBe(405);
+  expect(post.headers.get('Allow')).toBe('GET, HEAD');
+  const missing = await worker.fetch(new Request(origin + '/missing-image.png'), env, ctx);
+  expect(missing.status).toBe(404);
+  expect(await missing.text()).toBe('No asset');
+});
