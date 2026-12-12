@@ -76,9 +76,13 @@ async function servePage(request: Request, url: URL, env: Env) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (!['/', '/index.html', cardPath, '/og/london-v4.png', '/og/london-v3.png', '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
+    if (!['/', '/index.html', '/compare', cardPath, '/og/london-v4.png', '/og/london-v3.png', '/og/offer-v2.png'].includes(url.pathname)) return env.ASSETS.fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    if (url.pathname === '/compare') {
+      const example = '/?s=65000&rent=1500&travel=0&cmp=1&s2=75000&rent2=1850&travel2=180';
+      return Response.redirect(new URL(example, url).href, 302);
     }
     if (url.pathname.endsWith('.png')) return serveCard(request, url, env, ctx);
     return servePage(request, url, env);

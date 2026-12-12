@@ -1,6 +1,6 @@
 # London Receipt
 
-[Compare London offers](https://london-swe-offer-receipt.carlosmezquita.dev/?s=65000&travel=0&cmp=1&s2=75000&rent2=1850&travel2=180) after tax, pension, student loans, rent and commuting.
+[Compare London offers](https://london.carlosmezquita.dev/compare) after tax, pension, student loans, rent and commuting.
 
 ## Run locally
 

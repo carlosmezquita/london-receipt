@@ -49,6 +49,15 @@ async function readShare(path: string) {
   return tags;
 }
 
+test('the short comparison link opens the two offers from the launch video', async () => {
+  const response = await worker.fetch(new Request(origin + '/compare'), env, ctx);
+  expect(response.status).toBe(302);
+  const target = new URL(response.headers.get('Location')!);
+  expect(target.origin).toBe(origin);
+  const tags = await readShare(target.pathname + target.search);
+  expect(tags['og:title']).toBe('£65,000 vs £75,000 · £46.67 more a month with A');
+});
+
 test('a crawler sees the shared salary, monthly net pay and balance in the initial document', async () => {
   const tags = await readShare('/?s=150000');
   expect(tags['og:title']).toContain('£150,000');
