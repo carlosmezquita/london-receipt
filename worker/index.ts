@@ -126,7 +126,7 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     if (url.pathname === '/compare') {
-      const example = '/?s=65000&rent=1500&travel=0&cmp=1&s2=75000&rent2=1850&travel2=180';
+      const example = '/?s=65000&rent=1255&travel=180&cmp=1&s2=80000&rent2=2015&travel2=180';
       return Response.redirect(new URL(example, url).href, 302);
     }
     if (url.pathname.endsWith('.png')) return serveCard(request, url, env, ctx);

@@ -100,7 +100,8 @@ test('the short comparison link opens the two offers from the launch video', asy
   const target = new URL(response.headers.get('Location')!);
   expect(target.origin).toBe(origin);
   const tags = await readShare(target.pathname + target.search);
-  expect(tags['og:title']).toBe('£65,000 vs £75,000 · £46.67 more a month with A');
+  expect(tags['og:title']).toBe('£65,000 vs £80,000 · £35 more a month with A');
+  expect(tags['og:description']).toContain('£2,586.45 for A and £2,551.45 for B');
 });
 
 test('a crawler sees the shared salary, monthly net pay and balance in the initial document', async () => {
