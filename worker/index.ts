@@ -2,6 +2,8 @@ import { parseState } from '../src/share-state';
 import { cardPath, cardURL, receiptMetadata } from './metadata';
 import { renderCard } from './render-card';
 import { events } from '../src/event-names';
+import { calculate } from './rpc';
+import { discover, links, markdown, prefersMarkdown } from './discovery';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -38,7 +40,15 @@ async function servePage(request: Request, url: URL, env: Env) {
     headers.delete(header);
   }
   headers.set('Cache-Control', 'private, no-store');
+  headers.set('Link', links);
+  headers.append('Vary', 'Accept');
   if (url.search) headers.set('X-Robots-Tag', 'noindex');
+  if (prefersMarkdown(request.headers.get('Accept') ?? '')) {
+    headers.set('Content-Type', 'text/markdown; charset=utf-8');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'no-referrer');
+    return new Response(request.method === 'HEAD' ? null : markdown(url), { headers });
+  }
   const token = env.WEB_ANALYTICS_TOKEN;
   const analytics = url.origin === 'https://london.carlosmezquita.dev'
     && token && /^[a-f0-9]{32}$/.test(token);
@@ -99,6 +109,10 @@ async function servePage(request: Request, url: URL, env: Env) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/estimate' || url.pathname === '/mcp') return calculate(request, url);
+    if (url.pathname.startsWith('/.well-known/') || url.pathname === '/openapi.json' || url.pathname === '/health') {
+      return await discover(request, url) ?? env.ASSETS.fetch(request);
+    }
     if (url.pathname.startsWith('/events/')) {
       if (!events.some(name => url.pathname === '/events/' + name)) return new Response(null, { status: 404 });
       if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });

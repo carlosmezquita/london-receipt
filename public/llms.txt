@@ -8,3 +8,15 @@
 For a public example, use /?s=65000&rent=1255&travel=180&cmp=1&s2=80000&rent2=2015&travel2=180. Each s is an annual salary in pounds. Rent and travel are monthly pounds. The initial HTML contains a receipt summary and a JSON data block with id monthly-estimate. All monetary amounts in that block are monthly integer pence. Deductions are costs.
 
 For private inputs use the interactive calculator locally. Shared URLs include offer details.
+
+## Agent tools
+
+Use estimate_london_pay via WebMCP for local calculations in supported browsers.
+Remote alternatives are POST /api/estimate (application/json) and POST /mcp (stateless Streamable HTTP). No account is required. Send only authorised, non-identifying amounts.
+
+    {"a":{"salary":65000,"rent":1255,"travel":180},"b":{"salary":80000,"rent":2015,"travel":180}}
+
+Salary is annual gross. Rent and travel are monthly. Supply all three in GBP for each offer. Offer b is optional. Results are monthly pence. A negative differenceBMinusA favours A. These tools assume standard employee NI, no salary sacrifice and no student loans.
+
+- [OpenAPI](https://london.carlosmezquita.dev/openapi.json)
+- [Search by topic](https://london.carlosmezquita.dev/.well-known/search?q=rent)
