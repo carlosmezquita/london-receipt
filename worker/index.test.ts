@@ -18,6 +18,25 @@ const env = {
 };
 const ctx = { waitUntil() {} } as ExecutionContext;
 
+test('analytics only measures production page loads and excludes offer fields from the script', async () => {
+  const token = 'a'.repeat(32);
+  const live = 'https://london.carlosmezquita.dev';
+  const load = (host: string, value?: string) => worker.fetch(
+    new Request(host + '/?s=87654&rent=3179&loan=2'), {...env, WEB_ANALYTICS_TOKEN: value}, ctx,
+  );
+  const response = await load(live, token);
+  expect(response.headers.get('Referrer-Policy')).toBe('strict-origin');
+  expect(response.headers.get('Content-Security-Policy')).toContain('https://cloudflareinsights.com/cdn-cgi/rum');
+  const scripts = (await response.text()).match(/<script[^>]*data-cf-beacon[^>]*>/g);
+  expect(scripts).toHaveLength(1);
+  expect(scripts![0]).toContain(JSON.stringify({ token, spa: false }));
+  expect(scripts![0]).not.toMatch(/87654|3179|loan/);
+  for (const page of [await load(origin, token), await load(live), await load(live, "invalid'")]) {
+    expect(await page.text()).not.toContain('cloudflareinsights.com');
+    expect(page.headers.get('Referrer-Policy')).toBe('no-referrer');
+  }
+});
+
 async function readShare(path: string) {
   const request = new Request(origin + path, {
     headers: { 'User-Agent': 'Twitterbot/1.0', 'If-None-Match': '"shell"' },

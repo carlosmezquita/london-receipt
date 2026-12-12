@@ -4,6 +4,7 @@ import { renderCard } from './render-card';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  WEB_ANALYTICS_TOKEN?: string;
 }
 
 async function serveCard(request: Request, url: URL, env: Env, ctx: ExecutionContext) {
@@ -36,11 +37,18 @@ async function servePage(request: Request, url: URL, env: Env) {
     headers.delete(header);
   }
   headers.set('Cache-Control', 'private, no-store');
+  const token = env.WEB_ANALYTICS_TOKEN;
+  const analytics = url.origin === 'https://london.carlosmezquita.dev'
+    && token && /^[a-f0-9]{32}$/.test(token);
   headers.set('Content-Security-Policy', [
     "default-src 'self'", "base-uri 'none'", "object-src 'none'",
     "frame-ancestors 'none'", "form-action 'none'", "img-src 'self' data:",
+    ...(analytics ? [
+      "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js",
+      "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum",
+    ] : []),
   ].join('; '));
-  headers.set('Referrer-Policy', 'no-referrer');
+  headers.set('Referrer-Policy', analytics ? 'strict-origin' : 'no-referrer');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'DENY');
@@ -60,7 +68,17 @@ async function servePage(request: Request, url: URL, env: Env) {
     'twitter:image': meta.image,
     'twitter:image:alt': meta.alt,
   };
-  return new HTMLRewriter()
+  const rewriter = new HTMLRewriter();
+  if (analytics) {
+    // History updates reflect calculator edits, not page views.
+    const config = JSON.stringify({ token, spa: false });
+    rewriter.on('body', {
+      element(element) {
+        element.append(`<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${config}'></script>`, { html: true });
+      },
+    });
+  }
+  return rewriter
     .on('head meta', {
       element(element) {
         const key = element.getAttribute('property') ?? element.getAttribute('name');

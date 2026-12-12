@@ -3,6 +3,7 @@
   "name": "london-swe-offer-receipt",
   "main": "worker/index.ts",
   "workers_dev": false,
+  "keep_vars": true,
   "routes": [
     { "pattern": "london.carlosmezquita.dev", "custom_domain": true },
     { "pattern": "london-swe-offer-receipt.carlosmezquita.dev", "custom_domain": true }

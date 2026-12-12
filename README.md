@@ -17,6 +17,8 @@ Run `bun test` for payroll, rounding and share previews. Run `bun run build` for
 
 ## Design
 
+Production uses Cloudflare Web Analytics with SPA tracking disabled. Set the public site token in the Worker variable `WEB_ANALYTICS_TOKEN`. Never use an API key.
+
 - [Payroll](src/engine/offer.ts) uses integer pence. [Monthly estimates](src/engine/month.ts) reconcile rounding and search for a matching salary in £100 steps.
 - [London budgets](src/engine/london.ts) use borough averages and TfL fares. See the [sources and assumptions](public/uk-salary-and-benefits.md).
 - React calculates locally. The [Worker](worker/index.ts) generates link metadata and uses the same PNG renderer as the browser. Offer values appear in URLs, browser history and shared previews. Use sample values for public links.

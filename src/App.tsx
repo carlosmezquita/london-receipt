@@ -29,6 +29,7 @@ function Methodology() {
     </section>
     <section><h3><LockSimpleIcon/>Before you share</h3>
       <p>Calculations run in your browser. The URL contains all your inputs, including visa and loan settings. Use example figures if you want to keep these private.</p>
+      <p>Cloudflare Web Analytics measures visits and page speed. It excludes the calculator values in the URL query string.</p>
     </section>
   </div>;
 }
